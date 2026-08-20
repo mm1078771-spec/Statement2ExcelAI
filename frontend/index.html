@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statement2Excel AI</title>
+</head>
+
+<body>
+
+<h1>Statement2Excel AI</h1>
+
+<p>Convert your bank statement PDF into Excel.</p>
+
+<input type="file" id="pdfFile" accept=".pdf">
+
+<button id="convertBtn">Convert to Excel</button>
+
+<p id="status"></p>
+
+<script>
+
+const fileInput = document.getElementById("pdfFile");
+const convertBtn = document.getElementById("convertBtn");
+const status = document.getElementById("status");
+
+convertBtn.addEventListener("click", async () => {
+
+    const file = fileInput.files[0];
+
+    if (!file) {
+        status.textContent = "Please select a PDF first.";
+        return;
+    }
+
+    status.textContent = "Converting...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+
+        const response = await fetch(
+            "https://glorious-space-enigma-96qq9rggp56x3ppp5-8000.app.github.dev/upload",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Conversion failed");
+        }
+
+        const blob = await response.blob();
+
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = "Statement2Excel.xlsx";
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        window.URL.revokeObjectURL(url);
+
+        status.textContent = "Conversion complete!";
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Error: Could not connect to the backend.";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
