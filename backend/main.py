@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from bank_detector import detect_bank
 from canara_parser_v6_backend import parse_canara_pdf
+from parser import parse_sbi_pdf
 from excel_export import transactions_to_excel
 
 import tempfile
@@ -76,6 +77,10 @@ async def upload_pdf(file: UploadFile = File(...)):
         if bank == "CANARA":
 
             transactions = parse_canara_pdf(temp_pdf)
+
+        elif bank == "SBI":
+
+            transactions = parse_sbi_pdf(temp_pdf)
 
         else:
 
